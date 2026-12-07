@@ -2,7 +2,7 @@
 
 A cosy idle cooking game. The village of Frostholm is starving ever since Chef Ember travelled south. You are Pip, the new cook: grill, serve, upgrade, and follow Ember's recipe pages all the way from the frozen north to the sunny south.
 
-**Play:** open `index.html` in any modern browser, on a phone (held upright) or a computer. No install, no account.
+**Play:** open `index.html` in any modern browser, on a phone (held upright), a tablet or a computer. On wide screens it zooms to fill the screen. No install, no account.
 
 ## How to play
 - **Drag anywhere** to walk (or use WASD / arrow keys).
