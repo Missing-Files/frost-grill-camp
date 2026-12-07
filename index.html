@@ -66,7 +66,7 @@ body.introing .hud,body.introing .boost,body.introing .quests,body.introing .sav
 .devbadge.hidden{display:none}
 .devrow{display:flex;align-items:center;gap:10px;min-height:44px;font:16px/1.3 system-ui,sans-serif;cursor:pointer}
 .devrow input{width:22px;height:22px;accent-color:#ff5fa2}
-.devbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+.devbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 .devbtns button{min-height:44px;white-space:nowrap;font:inherit;font-size:16px;border-radius:12px;border:3px solid #2b1a12;background:#fff;box-shadow:0 3px 0 #2b1a12;cursor:pointer;color:#2b1a12}
 .devbtns button:disabled{opacity:.4;cursor:default}
 .shop .card{max-width:380px;width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:20px 18px;text-align:left}
@@ -238,7 +238,7 @@ body.goldon .cap{top:calc(env(safe-area-inset-top) + 184px)}
   <label class="devrow"><input type="checkbox" id="devMoney"> Money ×10</label>
   <label class="devrow"><input type="checkbox" id="devSpeed"> Game speed ×3</label>
   <label class="devrow"><input type="checkbox" id="devRes"> Instant research</label>
-  <div class="devbtns"><button id="devCash">+$1M</button><button id="devStars">+10 ★</button><button id="devBp">+10 bp</button></div>
+  <div class="devbtns"><button id="devCash">+$1M</button><button id="devStars">+10 ★</button><button id="devBp">+10 bp</button><button id="devEmb">+10 🔥</button></div>
   </div>
   <button class="close" id="devClose">Close</button>
 </div></div>
@@ -957,6 +957,7 @@ document.getElementById('devOn').onchange=e=>{save();try{if(e.target.checked)loc
 [['devMoney','money'],['devSpeed','speed'],['devRes','res']].forEach(([id,k])=>document.getElementById(id).onchange=e=>{DV[k]=e.target.checked?1:0;save()});
 document.getElementById('devCash').onclick=()=>{S.cash+=1e6;S.earned+=1e6;save();say('+$1M')};
 document.getElementById('devStars').onclick=()=>{S.stars+=10;save();say('+10 stars')};
+document.getElementById('devEmb').onclick=()=>{S.emb=(S.emb||0)+10;save();say('+10 Embers')};
 document.getElementById('devBp').onclick=()=>{S.bp+=10;save();techHud();say('+10 blueprints')};
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;music();if(introOn){tick+=dt;drawIntro(dt);requestAnimationFrame(loop);return}{const ai=areaAt(P.y);if(ai&&A[ai].on()&&!(S.story||{})[ai]&&$story.classList.contains('hidden')&&document.getElementById('start').classList.contains('hidden'))showStory(ai)}if($story.classList.contains('hidden')&&document.getElementById('start').classList.contains('hidden')&&$shop.classList.contains('hidden')&&$tech.classList.contains('hidden')&&$daily.classList.contains('hidden')&&$dev.classList.contains('hidden')&&$savep.classList.contains('hidden')){for(let i=DV.speed?3:1;i--;)update(dt)}else tick+=dt;draw();requestAnimationFrame(loop)}
