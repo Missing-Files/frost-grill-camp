@@ -48,6 +48,16 @@ body.introing .hud,body.introing .boost,body.introing .quests,body.introing .sav
 .intro .skip{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 12px);min-height:44px;padding:0 16px;font:16px "Lilita One",sans-serif;border-radius:14px;border:3px solid #fff;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}
 .intro .dots{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 4vh);display:flex;gap:8px;justify-content:center}
 .intro .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35)}.intro .dots i.on{background:#ffd23f}
+.tipc{max-width:360px;text-align:left}
+.tipc .big{font-size:46px;text-align:center;line-height:1;margin:0 0 4px}
+.tipc h2{margin:0 0 6px;text-align:center}
+.tipc .lead{font:15px/1.45 system-ui,sans-serif;margin:0 0 10px;text-align:center}
+.tipc ol{margin:0 0 12px;padding:0;list-style:none;counter-reset:s;font:15px/1.4 system-ui,sans-serif}
+.tipc li{counter-increment:s;position:relative;padding:7px 8px 7px 40px;margin:0 0 6px;background:#f4f8fc;border-radius:12px}
+.tipc li::before{content:counter(s);position:absolute;left:8px;top:6px;width:24px;height:24px;border-radius:50%;background:#2b1a12;color:#fff;font:14px/24px "Lilita One",sans-serif;text-align:center}
+#tip .tipc .later{display:block;width:auto;height:auto;margin:-2px auto 0;padding:6px 14px;font:14px system-ui,sans-serif;color:#6b5a50;-webkit-text-stroke:0;text-shadow:none;background:none;border:0;box-shadow:none;text-decoration:underline;cursor:pointer}
+.tipc.torchtip{background:#fff3e8;border-color:#7a2d12;box-shadow:0 8px 0 #7a2d12}
+.tipc.torchtip li{background:#fff}
 .page{background:#fff8e6;border-color:#8a5a3c;text-align:left}
 .page .from{font:13px system-ui,sans-serif;color:#8a5a3c;letter-spacing:.06em;text-transform:uppercase;margin:0}
 .page blockquote{margin:10px 0 12px;padding:10px 12px;border-left:4px solid #d9822b;background:#fff;border-radius:8px;font:italic 16px/1.45 Georgia,serif;color:#2b1a12}
@@ -212,6 +222,10 @@ body.goldon .cap{top:calc(env(safe-area-inset-top) + 184px)}
   <p class="sig" id="storySig"></p>
   <p class="note" id="storyNote"></p>
   <button class="move" id="storyOk">Let's cook!</button>
+</div></div>
+<div class="shop hidden" id="tip" role="dialog" aria-modal="true" aria-labelledby="tipT"><div class="card tipc" id="tipCard">
+  <div class="big" id="tipIcon"></div><h2 id="tipT"></h2><p class="lead" id="tipLead"></p><ol id="tipSteps"></ol>
+  <button class="move" id="tipGo">Show me</button><button class="later" id="tipLater">Later</button>
 </div></div>
 <button class="dropbtn" id="dropBtn" aria-label="Drop what you are carrying">✋ Drop</button>
 <button class="savebtn" id="saveBtn" aria-label="Save and load">💾</button>
@@ -542,7 +556,7 @@ function renderShop(){renderTorch();const g=gainFor(S.earned),nr=starsFor(S.earn
     return head+'<div class="perk"><b>'+p.name+(p.max>1?' Lv'+l:'')+'</b>'+chg(p.st,p.v(l),p.v(mx?l:l+1),mx)+'<button data-k="'+p.k+'"'+(mx||S.stars<c?' disabled':'')+'>'+(mx?'Max':'★ '+c)+'</button></div>'}).join('');
 }
 let torchConfirm=false;
-function renderTorch(){if(S.cyc===undefined){let sp=0;PERKS.forEach(p=>{for(let i=0;i<pl(p.k);i++)sp+=Math.round(p.base*1.6**i)});S.cyc=S.stars+sp}
+function renderTorch(){ensureCyc();
   const n=cycleStars(),e=embersFor(n),ok=n>=TORCH_NEED;
   let h='<div class="torch"><h3>🔥 Pass the torch</h3>';
   h+='<p>Chef Ember is ready to retire. Hand your camp to a new cook, return to Frostholm as a <b>legend</b>, and turn this cycle\'s stars into <b>Embers</b>: permanent upgrades that survive everything.</p>';
@@ -554,7 +568,7 @@ function renderTorch(){if(S.cyc===undefined){let sp=0;PERKS.forEach(p=>{for(let 
   h+=EMBER_UP.map(u=>{const l=eu(u.k),mx=l>=u.max,c=u.c(l);return '<div class="perk"><b>'+u.name+(u.max>1?' Lv'+l:'')+'</b>'+chg(u.st,u.v(l),u.v(mx?l:l+1),mx)+'<button data-e="'+u.k+'"'+(mx||S.emb<c?' disabled':'')+'>'+(mx?'Max':'🔥 '+c)+'</button></div>'}).join('');
   document.getElementById('torch').innerHTML=h+'</div>'}
 function passTorch(){const n=cycleStars(),e=embersFor(n);if(e<=0)return;const m=eu('mentor'),perm={};if(m)for(const k in S.perm)perm[k]=Math.min(S.perm[k],m);const keep=eu('archive');
-  S={cash:0,bought:{},served:0,lv:{},paid:{},earned:0,stars:0,perm,moves:0,sold:{},bp:keep?S.bp:0,tech:keep?S.tech:{},res:keep?S.res:null,stat:S.stat,boost:S.boost,q:[],qNext:0,qDone:S.qDone,daily:S.daily,snd:S.snd,devo:S.devo,gold:S.gold,story:S.story,introSeen:1,
+  S={cash:0,bought:{},served:0,lv:{},paid:{},earned:0,stars:0,perm,moves:0,sold:{},bp:keep?S.bp:0,tech:keep?S.tech:{},res:keep?S.res:null,stat:S.stat,boost:S.boost,q:[],qNext:0,qDone:S.qDone,daily:S.daily,snd:S.snd,devo:S.devo,gold:S.gold,story:S.story,tips:S.tips,introSeen:1,
     cyc:0,emb:S.emb+e,eu:S.eu,legends:S.legends+1,torchMsg:e};save();location.reload()}
 $star.onclick=()=>{audioInit();confirmOpen=false;torchConfirm=false;renderShop();$shop.classList.remove('hidden')};
 document.getElementById('shopClose').onclick=()=>$shop.classList.add('hidden');
@@ -563,7 +577,7 @@ $shop.addEventListener('click',e=>{const tid=e.target.id;
   if(e.target.dataset.e){const u=EMBER_UP.find(q=>q.k===e.target.dataset.e),l=eu(u.k),c=u.c(l);if(l<u.max&&S.emb>=c){S.emb-=c;S.eu[u.k]=l+1;save();beep(660,.2,'triangle',.08);syncHelpers();renderShop()}return}if(e.target.dataset.k){const p=PERKS.find(q=>q.k===e.target.dataset.k);if(p&&((p.late&&!lateOpen())||(p.req&&!p.req())))return}const t=e.target;
   if(t.id==='moveBtn'){confirmOpen=true;renderShop()}
   else if(t.id==='noMove'){confirmOpen=false;renderShop()}
-  else if(t.id==='yesMove'){const g=gainFor(S.earned);S={cyc:(S.cyc||0)+g,emb:S.emb,eu:S.eu,legends:S.legends,introSeen:S.introSeen,cash:pl('head')*300,bought:{},served:0,lv:{},paid:{},earned:0,stars:S.stars+g,perm:S.perm,moves:S.moves+1,sold:{},bp:S.bp,tech:S.tech,res:S.res,stat:S.stat,boost:S.boost,q:[],qNext:0,qDone:S.qDone,daily:S.daily,snd:S.snd,devo:S.devo,gold:S.gold,story:S.story};save();location.reload()}
+  else if(t.id==='yesMove'){const g=gainFor(S.earned);S={cyc:(S.cyc||0)+g,emb:S.emb,eu:S.eu,legends:S.legends,introSeen:S.introSeen,cash:pl('head')*300,bought:{},served:0,lv:{},paid:{},earned:0,stars:S.stars+g,perm:S.perm,moves:S.moves+1,sold:{},bp:S.bp,tech:S.tech,res:S.res,stat:S.stat,boost:S.boost,q:[],qNext:0,qDone:S.qDone,daily:S.daily,snd:S.snd,devo:S.devo,gold:S.gold,story:S.story,tips:S.tips};save();location.reload()}
   else if(t.dataset.k){const p=PERKS.find(q=>q.k===t.dataset.k),c=perkCost(p);if(S.stars>=c&&pl(p.k)<p.max){S.stars-=c;S.perm[p.k]=pl(p.k)+1;save();beep(660,.2,'triangle',.08);renderShop()}}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')$shop.classList.add('hidden')});
@@ -867,6 +881,30 @@ function showStory(i){S.story=S.story||{};const st=STORY[i];if(!st||S.story[i])r
   $story.classList.remove('hidden');beep(520,.2,'triangle',.06)}
 document.getElementById('storyOk').onclick=()=>$story.classList.add('hidden');
 
+// ---------- one-time popups when Move south / Pass the torch first become available ----------
+const $tip=document.getElementById('tip');let tipKind=null,tipCheck=0;
+const TIPS={
+ move:{icon:'★',t:'You can move south!',cls:'',
+  lead:()=>'Your camp has earned enough to <b>move south</b>. Moving now gives you <b>+'+gainFor(S.earned)+' ★ stars</b>.',
+  steps:['Tap the <b>★</b> button at the top of the screen.','Press <b>Move south</b>. Your camp, cash and levels start over, but your <b>stars stay forever</b>.','Spend stars on <b>perks</b> in the same menu, so every new run goes faster.','Tip: the longer you keep cooking, the more stars you get. You can also move later.']},
+ torch:{icon:'🔥',t:'You can pass the torch!',cls:'torchtip',
+  lead:()=>'You collected <b>'+cycleStars()+' ★</b> this cycle (you need '+TORCH_NEED+'). You can now <b>pass the torch</b> for <b>+'+embersFor(cycleStars())+' 🔥 Embers</b>.',
+  steps:['Tap the <b>★</b> button and scroll down to <b>🔥 Pass the torch</b>.','Press <b>Pass the torch</b>. Stars, perks, tech and blueprints start over, but your <b>Embers stay forever</b>.','Spend Embers on <b>Ember upgrades</b>, such as the Golden ladle for much more money.','Tip: more stars this cycle give more Embers, so there is no rush.']}};
+function ensureCyc(){if(S.cyc===undefined){let sp=0;PERKS.forEach(p=>{for(let i=0;i<pl(p.k);i++)sp+=Math.round(p.base*1.6**i)});S.cyc=S.stars+sp}}
+function showTip(k){const t=TIPS[k];tipKind=k;S.tips[k]=1;save();
+  document.getElementById('tipCard').className='card tipc '+t.cls;document.getElementById('tipIcon').textContent=t.icon;document.getElementById('tipT').textContent=t.t;
+  document.getElementById('tipLead').innerHTML=t.lead();document.getElementById('tipSteps').innerHTML=t.steps.map(x=>'<li>'+x+'</li>').join('');
+  $tip.classList.remove('hidden');beep(660,.2,'triangle',.06);setTimeout(()=>beep(880,.25,'triangle',.06),140)}
+function checkTips(dt){tipCheck-=dt;if(tipCheck>0)return;tipCheck=.5;S.tips=S.tips||{};
+  // players who already did it before this popup existed don't need it
+  if(!S.tips.move&&(S.moves>0||S.legends>0))S.tips.move=1;if(!S.tips.torch&&S.legends>0)S.tips.torch=1;
+  ensureCyc();
+  if(!S.tips.torch&&cycleStars()>=TORCH_NEED)showTip('torch');
+  else if(!S.tips.move&&gainFor(S.earned)>=MIN_STARS)showTip('move')}
+document.getElementById('tipLater').onclick=()=>$tip.classList.add('hidden');
+document.getElementById('tipGo').onclick=()=>{$tip.classList.add('hidden');$star.onclick();
+  if(tipKind==='torch')setTimeout(()=>{const t=document.querySelector('#torch .torch');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+
 // ---------- intro cutscene (plays once on a brand-new save; replay from the start screen) ----------
 const $intro=document.getElementById('intro'),$introCap=document.getElementById('introCap');
 const SCENES=[
@@ -974,7 +1012,7 @@ document.getElementById('devStars').onclick=()=>{S.stars+=10;save();say('+10 sta
 document.getElementById('devEmb').onclick=()=>{S.emb=(S.emb||0)+10;save();say('+10 Embers')};
 document.getElementById('devBp').onclick=()=>{S.bp+=10;save();techHud();say('+10 blueprints')};
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;music();if(introOn){tick+=dt;drawIntro(dt);requestAnimationFrame(loop);return}{const ai=areaAt(P.y);if(ai&&A[ai].on()&&!(S.story||{})[ai]&&$story.classList.contains('hidden')&&document.getElementById('start').classList.contains('hidden'))showStory(ai)}if($story.classList.contains('hidden')&&document.getElementById('start').classList.contains('hidden')&&$shop.classList.contains('hidden')&&$tech.classList.contains('hidden')&&$daily.classList.contains('hidden')&&$dev.classList.contains('hidden')&&$savep.classList.contains('hidden')){for(let i=DV.speed?3:1;i--;)update(dt)}else tick+=dt;draw();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;music();if(introOn){tick+=dt;drawIntro(dt);requestAnimationFrame(loop);return}{const ai=areaAt(P.y);if(ai&&A[ai].on()&&!(S.story||{})[ai]&&$story.classList.contains('hidden')&&document.getElementById('start').classList.contains('hidden'))showStory(ai)}if($story.classList.contains('hidden')&&document.getElementById('start').classList.contains('hidden')&&$shop.classList.contains('hidden')&&$tech.classList.contains('hidden')&&$daily.classList.contains('hidden')&&$dev.classList.contains('hidden')&&$savep.classList.contains('hidden')&&$tip.classList.contains('hidden')){checkTips(dt);for(let i=DV.speed?3:1;i--;)update(dt)}else tick+=dt;draw();requestAnimationFrame(loop)}
 syncHelpers();checkRes();
 if(T('t3')&&S.seen){const away=Math.min(8*3600,(Date.now()-S.seen)/1000);if(away>60){let ps=0;A.forEach(a=>{if(a.on()&&helpers.some(h=>h.a===a.i))ps+=rates(a).flow*priceOf(a)});offlineGot=Math.round(ps*away*.25);if(offlineGot>0){S.cash+=offlineGot;S.earned+=offlineGot}}}
 if(isNew&&!S.introSeen)startIntro();

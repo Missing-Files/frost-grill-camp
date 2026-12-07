@@ -13,6 +13,7 @@ A cosy idle cooking game. The village of Frostholm is starving ever since Chef E
 
 ## Progression
 - **★ Move south:** start over for stars, and spend them on permanent perks.
+- A popup explains moving south and passing the torch the first time each one becomes available.
 - **Tech:** blueprints buy research in the Workshop.
 - **🔥 Pass the torch:** collect 40 stars in one cycle, then retire for Embers and powerful permanent upgrades.
 - Quests, a 7-day daily reward and a free money boost every 30 minutes.
