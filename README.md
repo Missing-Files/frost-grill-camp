@@ -7,7 +7,8 @@ A cosy idle cooking game. The village of Frostholm is starving ever since Chef E
 ## How to play
 - **Drag anywhere** to walk (or use WASD / arrow keys).
 - Grab raw food, cook it, and serve the hungry crowd. Scoop up the cash.
-- Stand on the dark pads to buy belts, helpers, bigger fires and level-ups.
+- Stand still on the dark pads (a yellow ring fills up) to buy belts, helpers, bigger fires and level-ups. Walking over a pad never costs money.
+- Stand still at the food pen to pick up ingredients. Tap ✋ Drop to get rid of anything you are carrying.
 - Max out an area to open the door to the next one: Fish Hut, Potato Patch, Bakery, Cocoa Lodge, Noodle Bar, Pizza Plaza and Ice Cream Beach.
 
 ## Progression

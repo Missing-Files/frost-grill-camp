@@ -53,6 +53,8 @@ body.introing .hud,body.introing .boost,body.introing .quests,body.introing .sav
 .page blockquote{margin:10px 0 12px;padding:10px 12px;border-left:4px solid #d9822b;background:#fff;border-radius:8px;font:italic 16px/1.45 Georgia,serif;color:#2b1a12}
 .page .sig{font:15px "Lilita One",sans-serif;color:#8a5a3c;text-align:right;margin:-4px 0 10px}
 .startlinks{margin-top:10px}.startlinks button{background:none;border:0;color:#2f6fb8;font:14px system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}
+.dropbtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 66px);height:44px;padding:0 12px;font:16px "Lilita One",sans-serif;color:#2b1a12;border-radius:14px;border:3px solid #2b1a12;background:#ffe3e0;box-shadow:0 4px 0 #2b1a12;cursor:pointer;display:none}
+.dropbtn.on{display:block}
 .savebtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);width:48px;height:44px;font-size:22px;border-radius:14px;border:3px solid #2b1a12;background:#fff;box-shadow:0 4px 0 #2b1a12;cursor:pointer}
 .savebtn.hidden{display:none}
 .sv{display:grid;gap:8px;margin:6px 0}
@@ -197,7 +199,7 @@ body.goldon .cap{top:calc(env(safe-area-inset-top) + 184px)}
 <div class="start" id="start"><div class="card">
   <h1>Frost Grill Camp</h1>
   <p>Frostholm has been hungry ever since Chef Ember left to travel south. Now you're the cook: grab raw meat, roast it on the fire, and feed the crowd.</p>
-  <p>Scoop up the cash, then stand on the dark pads to buy conveyors, helpers and bigger fires. Max out the camp to open the door to the Fish Hut, then keep levelling up. When you have earned enough, tap ★ to move south: start over for stars that buy permanent perks.</p>
+  <p>Scoop up the cash, then stand still on the dark pads to buy conveyors, helpers and bigger fires. Max out the camp to open the door to the Fish Hut, then keep levelling up. When you have earned enough, tap ★ to move south: start over for stars that buy permanent perks.</p>
   <p id="ctlHint"><b>Drag anywhere</b> to move (or use WASD / arrows).</p>
   <button id="go">Play</button>
   <div class="startlinks"><button id="watchIntro">Watch the intro</button></div>
@@ -211,6 +213,7 @@ body.goldon .cap{top:calc(env(safe-area-inset-top) + 184px)}
   <p class="note" id="storyNote"></p>
   <button class="move" id="storyOk">Let's cook!</button>
 </div></div>
+<button class="dropbtn" id="dropBtn" aria-label="Drop what you are carrying">✋ Drop</button>
 <button class="savebtn" id="saveBtn" aria-label="Save and load">💾</button>
 <div class="shop hidden" id="savep" role="dialog" aria-modal="true" aria-labelledby="saveT"><div class="card">
   <h2 id="saveT">Save</h2>
@@ -304,7 +307,7 @@ A.forEach((a,ai)=>{a.i=ai;a.grills.forEach(g=>Object.assign(g,{raw:0,cooked:0,t:
 const gOn=g=>!g.need||has(g.need);
 const areaAt=y=>y<885?0:Math.min(A.length-1,1+Math.floor((y-885)/STEP));
 
-const P={x:300,y:470,type:null,n:0,face:1,step:0,cd:0},AP={x:270,y:490,face:1,step:0};
+const P={x:300,y:470,type:null,n:0,face:1,step:0,cd:0,mv:0,srcH:0,padH:0,pad:null},HOLD_PAD=.6,HOLD_SRC=.35,AP={x:270,y:490,face:1,step:0};
 const cap0=()=>(has('bag')?16:7)+lv('chef')*2+pl('hands')*2;
 const cap=()=>cap0()*(T('p4')?2:1);
 const cookTime=a=>a.base*(has(a.f2)?.45:has(a.f1)?.53:1)/mult('a'+a.i+'_grill')/((T('m1')?1.25:1)*(T('m2')?2:1));
@@ -397,7 +400,7 @@ function update(dt){
   if(joy.on){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>6){const k=Math.min(1,d/50);mx=dx/d*k;my=dy/d*k}}
   mx+=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);my+=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
-  const sp=((has('bag')?200:175)+lv('chef')*8)*(1+.1*pl('hands'));P.x+=mx*sp*dt;P.y+=my*sp*dt;if(mx)P.face=mx>0?1:-1;P.step+=m>.1?dt*12:0;solids(P);
+  const sp=((has('bag')?200:175)+lv('chef')*8)*(1+.1*pl('hands'));P.x+=mx*sp*dt;P.y+=my*sp*dt;if(mx)P.face=mx>0?1:-1;P.step+=m>.1?dt*12:0;P.mv=m;solids(P);
   if(T('p4')){const tx=P.x-P.face*26,ty=P.y+10,dx=tx-AP.x,dy=ty-AP.y,d=Math.hypot(dx,dy);if(d>3){AP.x+=dx*Math.min(1,dt*7);AP.y+=dy*Math.min(1,dt*7);AP.step+=dt*12;AP.face=dx>0?1:-1}}
 
   // food from one area is dropped when walking through the door into the other
@@ -407,7 +410,7 @@ function update(dt){
   if(P.cd<=0){P.cd=.07;
     A.forEach(a=>{if(!a.on())return;const s=a.src;
       const nearSrc=P.x<s.x1+34&&P.y>s.y0&&P.y<s.y1+30;
-      if(nearSrc&&(P.type===null||P.type===a.inT)&&P.n<cap()){P.type=a.inT;P.n++;fly(a.inT,s.x1-30,P.y-10,P.x,P.y,30);beep(500+P.n*30)}
+      if(nearSrc&&P.srcH>=HOLD_SRC&&(P.type===null||P.type===a.inT)&&P.n<cap()){P.type=a.inT;P.n++;fly(a.inT,s.x1-30,P.y-10,P.x,P.y,30);beep(500+P.n*30)}
       a.grills.forEach(g=>{if(!gOn(g))return;
         if(P.type===a.inT&&P.n>0&&d2(P.x,P.y,g.x-58,g.y)<38&&g.raw<20){P.n--;g.raw++;fly(a.inT,P.x,P.y,g.x-50,g.y-4);beep(420);if(!P.n)P.type=null;if(!S.served&&!P.n)say('Put the meat on!')}
         else if((P.type===null||P.type===a.outT)&&P.n<cap()&&g.cooked>0&&d2(P.x,P.y,g.x+58,g.y)<38){g.cooked--;P.type=a.outT;P.n++;fly(a.outT,g.x+50,g.y-4,P.x,P.y);beep(600+P.n*25)}
@@ -415,14 +418,19 @@ function update(dt){
       if(P.type===a.outT&&P.n>0&&a.dropY(P.y)&&P.x>284&&a.stock<40){P.n--;a.stock++;fly(a.outT,P.x,P.y,P.x,a.cy+16);beep(700);if(!P.n)P.type=null;if(S.served<1&&!P.n)say('Here you go!')}
     });
   }
+  {let near=false;for(const a of A){if(!a.on())continue;const s=a.src;if(P.x<s.x1+34&&P.y>s.y0&&P.y<s.y1+30){near=true;break}}
+   P.srcH=!near?0:P.mv<.1?P.srcH+dt:Math.min(0,P.srcH)}
+  {const sh=P.n>0;if(sh!==dropShown){dropShown=sh;$drop.classList.toggle('on',sh)}}
   // cash pickup (walk over it, or the Cash courier perk sends it to the wallet after a delay)
   const cour=courierDelay();
   for(let i=bills.length-1;i>=0;i--){const b=bills[i];b.t=(b.t||0)+dt;if(cour&&b.t>=cour&&d2(P.x,P.y,b.x,b.y)>=46){S.cash+=b.n;floatTxt('+$'+nf(b.n),b.x,b.y-30,'#1b4a8c');coinBurst(b.x,b.y,b.n);bills.splice(i,1);continue}if(d2(P.x,P.y,b.x,b.y)<46){S.cash+=b.n;coinBurst(b.x,b.y,b.n);floatTxt('+$'+nf(b.n),b.x,b.y-30);beep(1100,.08,'triangle');bills.splice(i,1);save()}}
   // pads
+  {const on=pads.find(p=>vis(p)&&d2(P.x,P.y,p.x,p.y)<34)||null;
+   if(on!==P.pad){P.pad=on;P.padH=0}else if(on&&P.mv<.1)P.padH+=dt;else P.padH=0}
   padTick-=dt;
   if(padTick<=0){padTick=.05;
     pads.forEach(p=>{if(!vis(p))return;const c=costOf(p);
-      if(d2(P.x,P.y,p.x,p.y)<34&&S.cash>0){const amt=Math.min(S.cash,Math.max(1,Math.ceil(c/30)),c-p.paid);S.cash-=amt;p.paid+=amt;S.paid[p.id]=p.paid;fly('cash',P.x,P.y,p.x,p.y,50);beep(900,.04,'triangle',.03);
+      if(p===P.pad&&P.padH>=HOLD_PAD&&S.cash>0){const amt=Math.min(S.cash,Math.max(1,Math.ceil(c/30)),c-p.paid);S.cash-=amt;p.paid+=amt;S.paid[p.id]=p.paid;fly('cash',P.x,P.y,p.x,p.y,50);beep(900,.04,'triangle',.03);
         if(p.paid>=c)buy(p)}});
   }
 
@@ -751,7 +759,10 @@ function draw(){
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(pulse,pulse*.7);rr(-34,-34,68,68,12,on?'#4a3528':p.lvl?'#24405e':'#3a2a20');ctx.strokeStyle=p.lvl?'#ffd23f':'#fff';ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.strokeRect(-28,-28,56,56);ctx.setLineDash([]);
     ctx.fillStyle='rgba(67,195,79,.85)';ctx.fillRect(-28,28-56*p.paid/c,56,56*p.paid/c);ctx.restore();
     const l=labelOf(p);txt(l,p.x,p.y-4,l.length>10?12:15,'#fff');
-    item('cash',p.x-18,p.y+14,.7);ctx.textAlign='left';ctx.fillText(nf(c-p.paid),p.x-6,p.y+16)});
+    item('cash',p.x-18,p.y+14,.7);ctx.textAlign='left';ctx.fillText(nf(c-p.paid),p.x-6,p.y+16);
+    if(p===P.pad&&P.padH<HOLD_PAD&&S.cash>0){const k=P.padH/HOLD_PAD;ctx.save();ctx.lineCap='round';ctx.lineWidth=6;ctx.strokeStyle="rgba(43,26,18,.7)";ctx.beginPath();ctx.arc(p.x+38,p.y-26,13,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle='#ffd23f';ctx.beginPath();ctx.arc(p.x+38,p.y-26,13,-Math.PI/2,-Math.PI/2+Math.PI*2*k);ctx.stroke();ctx.restore();
+      if(P.mv>=.1)txt('Stop to buy',p.x,p.y-88,14,'#fff')}});
   bills.forEach(b=>{const n=Math.min(14,Math.ceil(b.n/5));for(let k=0;k<n;k++)item('cash',b.x+((k%3)-1)*12,b.y-Math.floor(k/3)*5,.9)});
 
   // sortable objects
@@ -911,6 +922,8 @@ function drawIntro(dt){introT+=dt;const sc=SCENES[introSc];
   const bar=Math.min(vh*.07,46);ctx.fillRect(0,0,vw,bar);ctx.fillRect(0,vh-bar,vw,bar)}
 
 // ---------- save panel: save now, export/import a save code ----------
+const $drop=document.getElementById('dropBtn');let dropShown=false;
+$drop.onclick=()=>{if(!P.n)return;floatTxt('Dropped '+P.n,P.x,P.y-60,'#c4363f');P.n=0;P.type=null;P.srcH=-1e9;beep(300)};
 const $savep=document.getElementById('savep'),$saveBtn=document.getElementById('saveBtn'),$svMsg=document.getElementById('svMsg');
 const SV_PRE='FROSTGRILL1:';
 const svCode=()=>{save();return SV_PRE+btoa(unescape(encodeURIComponent(JSON.stringify(S))))};
